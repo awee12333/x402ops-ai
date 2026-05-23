@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>x402Ops — Payment Operations Dashboard</title>
+  <style>
+    :root {
+      --primary: #0EA5E9;
+      --primary-soft: #F0F9FF;
+      --accent: #F43F5E;
+      --bg: #FFFFFF;
+      --surface: #F8FAFC;
+      --text: #0F172A;
+      --muted: #64748B;
+      --line: rgba(100, 116, 139, 0.18);
+      --line-soft: rgba(100, 116, 139, 0.10);
+      --success: #10B981;
+      --warning: #F59E0B;
+      --error: #EF4444;
+      --info: #3B82F6;
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --sidebar: 240px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(14,165,233,0.08), transparent 28%),
+        radial-gradient(circle at left 20%, rgba(244,63,94,0.05), transparent 24%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select {
+      font: inherit;
+    }
+    button {
+      cursor: pointer;
+      border: 0;
+    }
+    :focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: var(--sidebar) 1fr;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 24px;
+      border-right: 1px solid var(--line);
+      background: rgba(248, 250, 252, 0.82);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: linear-gradient(135deg, var(--primary), #38BDF8);
+      box-shadow: 0 8px 20px rgba(14,165,233,0.22);
+      font-weight: 700;
+    }
+
+    .brand-copy h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .brand-copy p,
+    .sidebar small,
+    .muted {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .nav {
+      display: grid;
+      gap: 8px;
+    }
+
+    .nav a {
+      padding: 12px 14px;
+      border-radius: 10px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: 0.2s ease;
+    }
+
+    .nav a.active,
+    .nav a:hover {
+      background: var(--primary-soft);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(14,165,233,0.18);
+    }
+
+    .nav-pill,
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .nav-pill { background: rgba(14,165,233,0.12); color: var(--primary); }
+    .badge-success { background: rgba(16,185,129,0.14); color: var(--success); }
+    .badge-warning { background: rgba(245,158,11,0.16); color: var(--warning); }
+    .badge-error { background: rgba(239,68,68,0.14); color: var(--error); }
+    .badge-info { background: rgba(59,130,246,0.14); color: var(--info); }
+    .badge-accent { background: rgba(244,63,94,0.14); color: var(--accent); }
+
+    .side-card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .agent-stack {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .agent-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 8px;
+    }
+
+    .main {
+      padding: 32px 32px 48px;
+    }
+
+    .shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .title-block h2 {
+      margin: 0 0 8px;
+      font-size: 36px;
+      line-height: 1.2;
+    }
+
+    .title-block p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 760px;
+      line-height: 1.6;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn-primary,
+    .btn-secondary,
+    .ghost-input {
+      min-height: 44px;
+      border-radius: 8px;
+      padding: 10px 16px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      font-weight: 600;
+    }
+
+    .btn-secondary,
+    .ghost-input {
+      background: white;
+      color: var(--text);
+      border: 1px solid rgba(100,116,139,0.25);
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(14,165,233,0.10), rgba(244,63,94,0.08));
+      border: 1px solid rgba(14,165,233,0.15);
+      border-radius: 16px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .hero h3 {
+      margin: 0 0 12px;
+      font-size: 28px;
+      line-height: 1.3;
+    }
+
+    .hero p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 680px;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 12px;
+    }
+
+    .mini-stat {
+      background: rgba(255,255,255,0.75);
+      border: 1px solid rgba(255,255,255,0.75);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .mini-stat strong {
+      display: block;
+      font-size: 22px;
+      margin-top: 8px;
+    }
+
+    .hero-panel {
+      background: rgba(255,255,255,0.9);
+      border: 1px solid rgba(255,255,255,0.8);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 14px;
+    }
+
+    .metric-grid,
+    .stream-grid,
+    .ops-grid,
+    .integration-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .metric-grid {
+      grid-template-columns: repeat(4, minmax(0,1fr));
+    }
+
+    .stream-grid {
+      grid-template-columns: repeat(3, minmax(0,1fr));
+    }
+
+    .ops-grid {
+      grid-template-columns: 1.2fr 0.8fr;
+    }
+
+    .integration-grid {
+      grid-template-columns: repeat(4, minmax(0,1fr));
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(0,0,0,0.06);
+      border-radius: 12px;
+      padding: 24px;
+      transition: all 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(14,165,233,0.25);
+      box-shadow: var(--shadow);
+      transform: translateY(-1px);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-header h3,
+    .card-header h4,
+    .section-title {
+      margin: 0;
+    }
+
+    .eyebrow {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .value {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin: 6px 0 8px;
+    }
+
+    .subline {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .trend {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .trend.up { color: var(--success); }
+    .trend.down { color: var(--accent); }
+
+    .stream-card {
+      position: relative;
+      overflow: hidden;
+      background: white;
+    }
+
+    .stream-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -10% -40% auto;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(14,165,233,0.06);
+    }
+
+    .kv {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .kv-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .kv-row strong { color: var(--text); font-weight: 600; }
+
+    .progress {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(100,116,139,0.12);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress > span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), #7DD3FC);
+    }
+
+    .chart-card,
+    .table-card,
+    .monitor-list,
+    .billing-card {
+      background: white;
+    }
+
+    .chart-wrap {
+      display: grid;
+      gap: 12px;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .monitor-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .monitor-row,
+    .integration-item,
+    .billing-line,
+    .log-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .monitor-row {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .monitor-row:last-child { border-bottom: 0; }
+
+    .endpoint {
+      display: grid;
+      gap: 4px;
+    }
+
+    .endpoint code,
+    .mono {
+      font-family: "Fira Code", monospace;
+      font-size: 13px;
+    }
+
+    .latency {
+      text-align: right;
+      font-size: 14px;
+    }
+
+    .billing-card {
+      display: grid;
+      gap: 16px;
+    }
+
+    .billing-figure {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: end;
+    }
+
+    .ring {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: conic-gradient(var(--accent) 0 24%, var(--primary) 24% 82%, rgba(100,116,139,0.14) 82% 100%);
+      display: grid;
+      place-items: center;
+    }
+
+    .ring::before {
+      content: "82%";
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: white;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .billing-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .billing-line {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      border-bottom: 1px solid rgba(100,116,139,0.18);
+    }
+
+    td {
+      padding: 14px 16px;
+      font-size: 14px;
+      border-bottom: 1px solid rgba(100,116,139,0.10);
+      vertical-align: top;
+    }
+
+    tbody tr:hover {
+      background: rgba(14,165,233,0.04);
+    }
+
+    .integration-item {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      min-height: 120px;
+      align-items: flex-start;
+      flex-direction: column;
+      transition: 0.2s ease;
+    }
+
+    .integration-item:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow);
+      border-color: rgba(14,165,233,0.24);
+    }
+
+    .integration-item .top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sparkline {
+      width: 100%;
+      height: 42px;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .mobile-nav {
+      display: none;
+    }
+
+    @media (max-width: 1180px) {
+      .metric-grid,
+      .integration-grid,
+      .stream-grid,
+      .ops-grid,
+      .hero {
+        grid-template-columns: 1fr 1fr;
+      }
+      .hero .hero-copy,
+      .hero .hero-panel { grid-column: span 2; }
+    }
+
+    @media (max-width: 1024px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        display: none;
+      }
+      .main {
+        padding: 20px 20px 90px;
+      }
+      .metric-grid,
+      .stream-grid,
+      .ops-grid,
+      .integration-grid,
+      .hero-stats {
+        grid-template-columns: 1fr 1fr;
+      }
+      .mobile-nav {
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        background: rgba(255,255,255,0.92);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 8px;
+        box-shadow: var(--shadow);
+      }
+      .mobile-nav a {
+        min-height: 44px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        color: var(--muted);
+        font-size: 12px;
+        text-align: center;
+      }
+      .mobile-nav a.active { background: var(--primary-soft); color: var(--primary); }
+    }
+
+    @media (max-width: 720px) {
+      .title-block h2 { font-size: 28px; }
+      .metric-grid,
+      .stream-grid,
+      .ops-grid,
+      .integration-grid,
+      .hero,
+      .hero-stats {
+        grid-template-columns: 1fr;
+      }
+      .hero .hero-copy,
+      .hero .hero-panel { grid-column: auto; }
+      .billing-figure { grid-template-columns: 1fr; align-items: start; }
+      table { min-width: 780px; }
+      .table-scroll { overflow-x: auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <div class="brand-mark">x4</div>
+        <div class="brand-copy">
+          <h1>x402Ops</h1>
+          <p>Control plane for agent payments</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="#overview" class="active"><span>Fleet Overview</span><span class="nav-pill">Live</span></a>
+        <a href="#streams"><span>Payment Stream</span><span>128</span></a>
+        <a href="#routing"><span>Settlement Routing</span><span>7 chains</span></a>
+        <a href="#billing"><span>Agent Billing</span><span>$84k</span></a>
+        <a href="#audit"><span>Audit Trail</span><span>24h</span></a>
+      </nav>
+
+      <div class="side-card">
+        <small>Agent status</small>
+        <div class="agent-stack">
+          <div class="agent-row"><span><span class="dot" style="background:#10B981"></span>Payment Gateway</span><span class="badge badge-success">Healthy</span></div>
+          <div class="agent-row"><span><span class="dot" style="background:#10B981"></span>Policy Engine</span><span class="badge badge-success">Auto</span></div>
+          <div class="agent-row"><span><span class="dot" style="background:#3B82F6"></span>Budget Optimizer</span><span class="badge badge-info">Queued</span></div>
+          <div class="agent-row"><span><span class="dot" style="background:#10B981"></span>Settlement Router</span><span class="badge badge-success">Fast</span></div>
+          <div class="agent-row"><span><span class="dot" style="background:#F59E0B"></span>Fraud Detector</span><span class="badge badge-warning">2 alerts</span></div>
+          <div class="agent-row"><span><span class="dot" style="background:#10B981"></span>Audit & Compliance</span><span class="badge badge-success">Synced</span></div>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <small>System envelope</small>
+        <div class="kv">
+          <div class="kv-row"><span>Daily token target</span><strong>10.0M</strong></div>
+          <div class="kv-row"><span>Payment requests / day</span><strong>100k</strong></div>
+          <div class="kv-row"><span>Auto-approval rate</span><strong>85%</strong></div>
+        </div>
+      </div>
+
+      <small>Updated 12 seconds ago · UTC</small>
+    </aside>
+
+    <main class="main">
+      <div class="shell">
+        <header class="topbar" id="overview">
+          <div class="title-block">
+            <h2>x402 HTTP Payment Operations</h2>
+            <p>Monitor autonomous agent spending, policy enforcement, cross-chain settlements, and compliance health across the full x402Ops pipeline.</p>
+          </div>
+          <div class="controls">
+            <input class="ghost-input" aria-label="Search agents or endpoints" value="Search agents, wallets, or endpoints" />
+            <button class="btn-secondary">Export audit</button>
+            <button class="btn-primary">Approve review queue</button>
+          </div>
+        </header>
+
+        <section class="hero" aria-label="Hero overview">
+          <div class="hero-copy">
+            <div class="badge badge-info">6 specialized agents · 7 chains · 100k requests/day</div>
+            <h3>Fleet spend is within policy while LLM routing cuts settlement cost by 18.4%.</h3>
+            <p>x402Ops is currently orchestrating deterministic approval flow, LLM budget optimization, fraud screening, and end-to-end audit traceability for paid API and agent-to-agent service calls.</p>
+            <div class="hero-stats">
+              <div class="mini-stat">
+                <span class="eyebrow">Today processed</span>
+                <strong>82,491</strong>
+                <span class="trend up">+12.8% vs yesterday</span>
+              </div>
+              <div class="mini-stat">
+                <span class="eyebrow">Settled revenue</span>
+                <strong>$214.8k</strong>
+                <span class="trend up">+$31.4k net</span>
+              </div>
+              <div class="mini-stat">
+                <span class="eyebrow">Risk posture</span>
+                <strong>Low-Med</strong>
+                <span class="trend down">2 services flagged</span>
+              </div>
+            </div>
+          </div>
+          <div class="hero-panel">
+            <div class="card-header" style="margin-bottom:0;">
+              <div>
+                <div class="eyebrow">Active orchestration lane</div>
+                <h4>High-priority payment queue</h4>
+              </div>
+              <span class="badge badge-accent">14 pending review</span>
+            </div>
+            <div class="billing-line"><span>Immediate x402 requests</span><strong>1,248</strong></div>
+            <div class="billing-line"><span>Batch candidates</span><strong>386 grouped</strong></div>
+            <div class="billing-line"><span>Bridge fallback readiness</span><strong>99.2%</strong></div>
+            <div class="billing-line"><span>Average approval latency</span><strong>182 ms</strong></div>
+            <div class="progress" aria-label="Queue completion"><span style="width:78%"></span></div>
+            <div class="subline">Queue burn-down is on pace to clear the next 45 minutes without budget overrides.</div>
+          </div>
+        </section>
+
+        <section class="metric-grid" aria-label="Usage metrics">
+          <article class="card">
+            <div class="eyebrow">Daily spend</div>
+            <div class="value">$84,320</div>
+            <div class="subline">Across USDC, ETH, and SOL-denominated service calls.</div>
+            <div class="trend up">+6.2% efficient spend utilization</div>
+          </article>
+          <article class="card">
+            <div class="eyebrow">Predicted 24h spend</div>
+            <div class="value">$97,900</div>
+            <div class="subline">Budget Optimizer recommends reallocating idle credits from archival agents.</div>
+            <div class="trend up">Savings identified: $8,740</div>
+          </article>
+          <article class="card">
+            <div class="eyebrow">Fraud risk score</div>
+            <div class="value">0.18</div>
+            <div class="subline">Two anomaly clusters tied to new inference providers with unstable pricing.</div>
+            <div class="trend down">3 requests under review</div>
+          </article>
+          <article class="card">
+            <div class="eyebrow">Compliance coverage</div>
+            <div class="value">99.6%</div>
+            <div class="subline">All payment actions mapped to request IDs, wallets, and agent task context.</div>
+            <div class="trend up">0 critical gaps</div>
+          </article>
+        </section>
+
+        <section id="streams">
+          <div class="card-header">
+            <div>
+              <div class="eyebrow">Payment stream cards</div>
+              <h3 class="section-title">Top monetized agent streams</h3>
+            </div>
+            <span class="subline">Sorted by 24h settled volume</span>
+          </div>
+          <div class="stream-grid">
+            <article class="card stream-card">
+              <div class="card-header">
+                <div>
+                  <h4>Data Broker / Agent-17</h4>
+                  <div class="subline">Pay-per-query market data via x402</div>
+                </div>
+                <span class="badge badge-success">Auto-approved</span>
+              </div>
+              <div class="value">$28,440</div>
+              <div class="kv">
+                <div class="kv-row"><span>Requests</span><strong>18,244</strong></div>
+                <div class="kv-row"><span>Avg ticket</span><strong>$1.56</strong></div>
+                <div class="kv-row"><span>Primary chain</span><strong>Base / USDC</strong></div>
+              </div>
+              <div class="progress"><span style="width:88%"></span></div>
+            </article>
+
+            <article class="card stream-card">
+              <div class="card-header">
+                <div>
+                  <h4>Inference Mesh / Agent-04</h4>
+                  <div class="subline">Paid completion and ranking workflows</div>
+                </div>
+                <span class="badge badge-info">Routed</span>
+              </div>
+              <div class="value">$19,860</div>
+              <div class="kv">
+                <div class="kv-row"><span>Requests</span><strong>9,822</strong></div>
+                <div class="kv-row"><span>Avg ticket</span><strong>$2.02</strong></div>
+                <div class="kv-row"><span>Primary chain</span><strong>Ethereum / ETH</strong></div>
+              </div>
+              <div class="progress"><span style="width:67%"></span></div>
+            </article>
+
+            <article class="card stream-card">
+              <div class="card-header">
+                <div>
+                  <h4>Realtime Crawl / Agent-23</h4>
+                  <div class="subline">Burst fetch and summarization jobs</div>
+                </div>
+                <span class="badge badge-warning">Policy review</span>
+              </div>
+              <div class="value">$12,710</div>
+              <div class="kv">
+                <div class="kv-row"><span>Requests</span><strong>14,306</strong></div>
+                <div class="kv-row"><span>Avg ticket</span><strong>$0.89</strong></div>
+                <div class="kv-row"><span>Primary chain</span><strong>Solana / SOL</strong></div>
+              </div>
+              <div class="progress"><span style="width:54%"></span></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="ops-grid" id="routing">
+          <article class="card chart-card">
+            <div class="card-header">
+              <div>
+                <div class="eyebrow">Revenue chart</div>
+                <h3>7-day settlements vs routing savings</h3>
+              </div>
+              <span class="badge badge-success">+18.4% savings vs naive</span>
+            </div>
+            <div class="chart-wrap">
+              <svg viewBox="0 0 760 280" width="100%" height="280" role="img" aria-label="Revenue and savings chart">
+                <defs>
+                  <linearGradient id="fillRevenue" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.18"></stop>
+                    <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0.03"></stop>
+                  </linearGradient>
+                </defs>
+                <rect x="0" y="0" width="760" height="280" fill="#FFFFFF"></rect>
+                <g stroke="rgba(100,116,139,0.15)" stroke-width="1">
+                  <line x1="60" y1="40" x2="720" y2="40"></line>
+                  <line x1="60" y1="90" x2="720" y2="90"></line>
+                  <line x1="60" y1="140" x2="720" y2="140"></line>
+                  <line x1="60" y1="190" x2="720" y2="190"></line>
+                  <line x1="60" y1="240" x2="720" y2="240"></line>
+                </g>
+                <g fill="#64748B" font-size="12" font-family="Inter, system-ui, sans-serif">
+                  <text x="22" y="44">240k</text>
+                  <text x="26" y="94">180k</text>
+                  <text x="26" y="144">120k</text>
+                  <text x="32" y="194">60k</text>
+                  <text x="34" y="244">0</text>
+                  <text x="72" y="264">Mon</text>
+                  <text x="168" y="264">Tue</text>
+                  <text x="264" y="264">Wed</text>
+                  <text x="360" y="264">Thu</text>
+                  <text x="456" y="264">Fri</text>
+                  <text x="552" y="264">Sat</text>
+                  <text x="648" y="264">Sun</text>
+                </g>
+                <path d="M80 190 L176 168 L272 154 L368 132 L464 116 L560 102 L656 74 L656 240 L80 240 Z" fill="url(#fillRevenue)"></path>
+                <path d="M80 190 L176 168 L272 154 L368 132 L464 116 L560 102 L656 74" fill="none" stroke="#0EA5E9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M80 224 L176 210 L272 198 L368 182 L464 170 L560 158 L656 136" fill="none" stroke="#F43F5E" stroke-width="3" stroke-dasharray="8 8" stroke-linecap="round" stroke-linejoin="round"></path>
+                <g fill="#0EA5E9">
+                  <circle cx="80" cy="190" r="5"></circle>
+                  <circle cx="176" cy="168" r="5"></circle>
+                  <circle cx="272" cy="154" r="5"></circle>
+                  <circle cx="368" cy="132" r="5"></circle>
+                  <circle cx="464" cy="116" r="5"></circle>
+                  <circle cx="560" cy="102" r="5"></circle>
+                  <circle cx="656" cy="74" r="5"></circle>
+                </g>
+                <g fill="#F43F5E">
+                  <circle cx="80" cy="224" r="4"></circle>
+                  <circle cx="176" cy="210" r="4"></circle>
+                  <circle cx="272" cy="198" r="4"></circle>
+                  <circle cx="368" cy="182" r="4"></circle>
+                  <circle cx="464" cy="170" r="4"></circle>
+                  <circle cx="560" cy="158" r="4"></circle>
+                  <circle cx="656" cy="136" r="4"></circle>
+                </g>
+              </svg>
+              <div class="chart-legend">
+                <span><span class="legend-dot" style="background:#0EA5E9"></span>Settled revenue</span>
+                <span><span class="legend-dot" style="background:#F43F5E"></span>Routing savings</span>
+                <span>Peak volume arrived after cross-chain batching on Friday-Sunday.</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card billing-card" id="billing">
+            <div class="card-header">
+              <div>
+                <div class="eyebrow">Agent billing panel</div>
+                <h3>Fleet credit consumption</h3>
+              </div>
+              <span class="badge badge-accent">82% of daily envelope</span>
+            </div>
+            <div class="billing-figure">
+              <div>
+                <div class="value">8.2M tokens</div>
+                <div class="subline">Consumed today across optimizer, router, fraud, and audit agents.</div>
+              </div>
+              <div class="ring" aria-hidden="true"></div>
+            </div>
+            <div class="billing-list">
+              <div class="billing-line"><span>Budget Optimizer</span><strong>3.0M</strong></div>
+              <div class="billing-line"><span>Settlement Router</span><strong>2.5M</strong></div>
+              <div class="billing-line"><span>Fraud Detector</span><strong>1.9M</strong></div>
+              <div class="billing-line"><span>Audit & Compliance</span><strong>0.8M</strong></div>
+            </div>
+            <div class="subline">Projected daily close: 9.7M / 10M target with no throttling required.</div>
+          </article>
+        </section>
+
+        <section class="ops-grid">
+          <article class="card monitor-list">
+            <div class="card-header">
+              <div>
+                <div class="eyebrow">API endpoint monitor</div>
+                <h3>Critical x402 and orchestration services</h3>
+              </div>
+              <span class="badge badge-success">SLA 99.94%</span>
+            </div>
+            <div class="monitor-row">
+              <div class="endpoint">
+                <strong>POST /x402/authorize</strong>
+                <code>gateway.x402ops.internal</code>
+              </div>
+              <div class="latency"><strong>148 ms</strong><br><span class="badge badge-success">Operational</span></div>
+            </div>
+            <div class="monitor-row">
+              <div class="endpoint">
+                <strong>POST /policy/evaluate</strong>
+                <code>policy-engine.service</code>
+              </div>
+              <div class="latency"><strong>72 ms</strong><br><span class="badge badge-success">Healthy</span></div>
+            </div>
+            <div class="monitor-row">
+              <div class="endpoint">
+                <strong>POST /settlement/route</strong>
+                <code>router.llm.cluster</code>
+              </div>
+              <div class="latency"><strong>412 ms</strong><br><span class="badge badge-info">Queued</span></div>
+            </div>
+            <div class="monitor-row">
+              <div class="endpoint">
+                <strong>POST /fraud/analyze</strong>
+                <code>guard.heuristics.mesh</code>
+              </div>
+              <div class="latency"><strong>638 ms</strong><br><span class="badge badge-warning">Review spike</span></div>
+            </div>
+            <div class="monitor-row">
+              <div class="endpoint">
+                <strong>GET /audit/export</strong>
+                <code>audit-ledger.pipeline</code>
+              </div>
+              <div class="latency"><strong>121 ms</strong><br><span class="badge badge-success">Synced</span></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <div class="eyebrow">Policy and usage</div>
+                <h3>Current enforcement snapshot</h3>
+              </div>
+              <span class="badge badge-warning">5% require LLM review</span>
+            </div>
+            <div class="kv">
+              <div class="kv-row"><span>Auto-approved</span><strong>84.7%</strong></div>
+              <div class="progress"><span style="width:84.7%"></span></div>
+              <div class="kv-row"><span>Auto-rejected</span><strong>10.2%</strong></div>
+              <div class="progress"><span style="width:10.2%; background: linear-gradient(90deg, #F59E0B, #FBBF24);"></span></div>
+              <div class="kv-row"><span>Manual / LLM review</span><strong>5.1%</strong></div>
+              <div class="progress"><span style="width:5.1%; background: linear-gradient(90deg, #F43F5E, #FB7185);"></span></div>
+            </div>
+            <div class="subline" style="margin-top:16px;">Primary rejection causes: rate-limit saturation on crawler agents, service allowlist drift, and abnormal ticket inflation on newly onboarded providers.</div>
+          </article>
+        </section>
+
+        <section id="audit">
+          <div class="card table-card">
+            <div class="card-header">
+              <div>
+                <div class="eyebrow">Transaction log table</div>
+                <h3>Recent x402 payment events</h3>
+              </div>
+              <span class="badge badge-info">Live append mode</span>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Request ID</th>
+                    <th>Agent</th>
+                    <th>Service</th>
+                    <th>Amount</th>
+                    <th>Chain</th>
+                    <th>Status</th>
+                    <th>Policy</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>12:04:28 UTC</td>
+                    <td class="mono">req_9fa2b1c8</td>
+                    <td>Agent-17 / Data Broker</td>
+                    <td>oracles.alpha.feed</td>
+                    <td>$2.40 USDC</td>
+                    <td>Base</td>
+                    <td><span class="badge badge-success">Settled</span></td>
+                    <td>pass · allowlist</td>
+                  </tr>
+                  <tr>
+                    <td>12:03:54 UTC</td>
+                    <td class="mono">req_a2d8c7f1</td>
+                    <td>Agent-04 / Inference Mesh</td>
+                    <td>gpu.route.v2</td>
+                    <td>$14.80 ETH</td>
+                    <td>Ethereum</td>
+                    <td><span class="badge badge-info">Batched</span></td>
+                    <td>pass · batch lane</td>
+                  </tr>
+                  <tr>
+                    <td>12:03:06 UTC</td>
+                    <td class="mono">req_e7c10ad4</td>
+                    <td>Agent-23 / Crawl</td>
+                    <td>fresh.index.node</td>
+                    <td>$0.92 SOL</td>
+                    <td>Solana</td>
+                    <td><span class="badge badge-warning">Review</span></td>
+                    <td>ticket variance +18%</td>
+                  </tr>
+                  <tr>
+                    <td>12:02:18 UTC</td>
+                    <td class="mono">req_7dc9911e</td>
+                    <td>Agent-11 / Planner</td>
+                    <td>private.dataset.arc</td>
+                    <td>$5.00 USDC</td>
+                    <td>Polygon</td>
+                    <td><span class="badge badge-success">Approved</span></td>
+                    <td>pass · daily budget</td>
+                  </tr>
+                  <tr>
+                    <td>12:01:32 UTC</td>
+                    <td class="mono">req_48bd210c</td>
+                    <td>Agent-31 / Negotiator</td>
+                    <td>prompt.market.delta</td>
+                    <td>$9.60 USDC</td>
+                    <td>Arbitrum</td>
+                    <td><span class="badge badge-error">Rejected</span></td>
+                    <td>deny · service reputation</td>
+                  </tr>
+                  <tr>
+                    <td>12:00:51 UTC</td>
+                    <td class="mono">req_2ef8daca</td>
+                    <td>Agent-05 / Auditor</td>
+                    <td>ledger.snapshot.api</td>
+                    <td>$1.10 USDC</td>
+                    <td>Base</td>
+                    <td><span class="badge badge-success">Settled</span></td>
+                    <td>pass · compliance trace</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div class="card-header">
+            <div>
+              <div class="eyebrow">Integration status grid</div>
+              <h3 class="section-title">Payments, chains, and control services</h3>
+            </div>
+            <span class="subline">Operational readiness for production rollout</span>
+          </div>
+          <div class="integration-grid">
+            <article class="integration-item">
+              <div class="top"><strong>x402 SDK</strong><span class="badge badge-success">Connected</span></div>
+              <div class="subline">HTTP 402 challenge/response flow stable.</div>
+              <svg class="sparkline" viewBox="0 0 120 42" aria-hidden="true"><path d="M4 28 L24 20 L44 22 L64 14 L84 16 L104 10" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round"/></svg>
+            </article>
+            <article class="integration-item">
+              <div class="top"><strong>CCTP Bridge</strong><span class="badge badge-info">Fallback ready</span></div>
+              <div class="subline">Cross-chain route available for USDC settlement.</div>
+              <svg class="sparkline" viewBox="0 0 120 42" aria-hidden="true"><path d="M4 24 L24 24 L44 18 L64 20 L84 14 L104 12" fill="none" stroke="#3B82F6" stroke-width="3" stroke-linecap="round"/></svg>
+            </article>
+            <article class="integration-item">
+              <div class="top"><strong>LayerZero</strong><span class="badge badge-warning">Watch</span></div>
+              <div class="subline">Latency increased on one route pair in the last hour.</div>
+              <svg class="sparkline" viewBox="0 0 120 42" aria-hidden="true"><path d="M4 12 L24 14 L44 18 L64 15 L84 26 L104 28" fill="none" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/></svg>
+            </article>
+            <article class="integration-item">
+              <div class="top"><strong>Prometheus/Grafana</strong><span class="badge badge-success">Streaming</span></div>
+              <div class="subline">Metrics and alert pipeline emitting with full labels.</div>
+              <svg class="sparkline" viewBox="0 0 120 42" aria-hidden="true"><path d="M4 30 L24 20 L44 24 L64 18 L84 14 L104 8" fill="none" stroke="#0EA5E9" stroke-width="3" stroke-linecap="round"/></svg>
+            </article>
+          </div>
+        </section>
+
+        <div class="footer-note">Prototype UI with embedded sample data · No external dependencies · Ready for handoff</div>
+      </div>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="#overview" class="active">Overview</a>
+    <a href="#streams">Streams</a>
+    <a href="#routing">Routing</a>
+    <a href="#billing">Billing</a>
+    <a href="#audit">Audit</a>
+  </nav>
+
+  <script>
+    (function () {
+      const search = document.querySelector('.ghost-input');
+      if (search) {
+        search.addEventListener('focus', function () {
+          if (this.value === 'Search agents, wallets, or endpoints') this.value = '';
+        });
+        search.addEventListener('blur', function () {
+          if (!this.value.trim()) this.value = 'Search agents, wallets, or endpoints';
+        });
+      }
+
+      const navLinks = Array.from(document.querySelectorAll('.nav a, .mobile-nav a'));
+      const sections = ['overview', 'streams', 'routing', 'billing', 'audit']
+        .map(id => document.getElementById(id))
+        .filter(Boolean);
+
+      function activateNav() {
+        let current = sections[0] ? sections[0].id : '';
+        const scrollY = window.scrollY + 140;
+        sections.forEach(section => {
+          if (section.offsetTop <= scrollY) current = section.id;
+        });
+        navLinks.forEach(link => {
+          const active = link.getAttribute('href') === '#' + current;
+          link.classList.toggle('active', active);
+        });
+      }
+
+      document.querySelectorAll('button').forEach((button) => {
+        button.addEventListener('click', () => {
+          const original = button.textContent;
+          button.textContent = 'Action queued';
+          button.disabled = true;
+          setTimeout(() => {
+            button.textContent = original;
+            button.disabled = false;
+          }, 1400);
+        });
+      });
+
+      window.addEventListener('scroll', activateNav, { passive: true });
+      activateNav();
+    })();
+  </script>
+</body>
+</html>
